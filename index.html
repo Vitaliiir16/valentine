@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Важливе питання ❤️</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+
+    <style>
+        /* 
+         * =========================================
+         * ГЛОБАЛЬНІ СТИЛІ ТА ЗМІННІ
+         * =========================================
+         */
+        :root {
+            --color-bg-gradient-start: #ffe6fa; /* Ніжно-рожевий */
+            --color-bg-gradient-end: #ffc3d0;   /* Більш насичений */
+            --color-primary: #ff4d6d;           /* Яскравий рожевий для кнопок */
+            --color-text: #590d22;              /* Темно-бордовий для тексту */
+            --color-gray: #a0a0a0;              /* Сірий для кнопки "No" */
+            --font-main: 'Pacifico', cursive;   /* Шрифт заголовків */
+            --font-hand: 'Caveat', cursive;     /* Шрифт тексту */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden; /* Заборона прокрутки */
+            font-family: var(--font-hand);
+            background: linear-gradient(135deg, var(--color-bg-gradient-start), var(--color-bg-gradient-end));
+            color: var(--color-text);
+        }
+
+        /* 
+         * =========================================
+         * ЛОГІКА МОБІЛЬНОЇ ВЕРСІЇ
+         * =========================================
+         */
+        #mobile-warning {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+            background-color: #fff0f5;
+            z-index: 9999;
+        }
+
+        #mobile-warning h1 {
+            font-family: var(--font-main);
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+        }
+
+        #mobile-warning p {
+            font-size: 1.5rem;
+        }
+
+        #desktop-content {
+            display: none; /* Приховано за замовчуванням */
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+        }
+
+        /* MEDIA QUERY: Перемикач відображення */
+        @media (min-width: 1024px) {
+            #mobile-warning { display: none!important; }
+            #desktop-content { display: block!important; }
+        }
+
+        /* 
+         * =========================================
+         * СТИЛІ ДЕСКТОПНОЇ ВЕРСІЇ
+         * =========================================
+         */
+      .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+        }
+
+      .slide.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: var(--font-main);
+            font-size: 4rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.5);
+        }
+
+        p {
+            font-size: 2.2rem;
+            max-width: 900px;
+            text-align: center;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+
+        /* Стиль таймера */
+        #timer {
+            font-family: 'Courier New', monospace; /* Моноширинний для цифр */
+            font-weight: bold;
+            font-size: 2.5rem;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px 40px;
+            border-radius: 50px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: #d63384;
+        }
+
+        /* Стилі кнопок */
+      .btn {
+            font-family: var(--font-main);
+            font-size: 1.8rem;
+            padding: 15px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 0 15px;
+            outline: none;
+        }
+
+      .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+      .btn-next {
+            background-color: var(--color-primary);
+            color: white;
+            margin-top: 30px;
+        }
+
+      .btn-yes {
+            background-color: #ff69b4; /* Яскраво-рожевий */
+            color: white;
+        }
+
+      .btn-no {
+            background-color: var(--color-gray);
+            color: white;
+            position: relative; /* Початкова позиція */
+        }
+
+        /* 
+         * =========================================
+         * ПОПАП (MODAL)
+         * =========================================
+         */
+        #modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; /* Приховано */
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+      .modal-card {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            max-width: 600px;
+            border: 5px solid var(--color-primary);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+      .heart-icon {
+            font-size: 6rem;
+            display: block;
+            margin-bottom: 20px;
+            animation: beat 1s infinite;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Анімація падаючих сердець */
+      .confetti-heart {
+            position: fixed;
+            top: -10vh;
+            font-size: 2rem;
+            color: #ff4d6d;
+            z-index: 99;
+            opacity: 0.8;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="mobile-warning">
+        <div style="font-size: 5rem; margin-bottom: 20px;">💌</div>
+        <h1>Сонце я тебе дуже кохаю!</h1>
+        <p>І маю до тебе одне прохання:</p>
+        <p><strong>Відкрий цей сайт з ноутбука</strong></p>
+        <p>Цьом!!! 😘</p>
+    </div>
+
+    <div id="desktop-content">
+        
+        <div id="slide-1" class="slide active">
+            <p>Яно, принцеcо Моя, я дуже дуже сильно тебе кохаю, ціную і пам'ятаю кожну прожити з тобою мить.</p>
+            <p>Я вдячний тобі за все що трапилось міжнами і сподіваюсь Далі - більше!!!</p>
+            <p>Ми з тобою разом вже</p>
+            
+            <div id="timer">...</div>
+            
+            <p>За цей час я жодного разу не пошкодував що зробив цей вибір, а кохання до тебе зростає з кожним Днем, і зовсім скоро ми будемо разом вже пів року, але перше буде день святого валентина і в мене до тебе є одне питання</p>
+            
+            <button class="btn btn-next" onclick="goToQuestion()">Далі ➞</button>
+        </div>
+
+        <div id="slide-2" class="slide">
+            <h1>Will you be my valentine?</h1>
+            
+            <div style="display: flex; justify-content: center; align-items: center; height: 150px;">
+                <button class="btn btn-yes" onclick="showSuccess()">Yes!</button>
+                <button id="no-btn" class="btn btn-no">No</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="modal-overlay">
+        <div class="modal-card">
+            <span class="heart-icon">💖</span>
+            <h1>Дякую тобі за цей вибір!</h1>
+            <p>Всі деталі будуть згодом.</p>
+            <p>Дякую тобі за цей вибір!</p>
+        </div>
+    </div>
+
+    <script>
+        /*
+         * =========================================
+         * JAVASCRIPT ЛОГІКА
+         * =========================================
+         */
+
+        // --- 1. ТАЙМЕР ---
+        function startTimer() {
+            // Дата: 28 серпня 2020 року, 23:05
+            // ISO формат: YYYY-MM-DDTHH:mm:ss
+            const startDate = new Date("2025-08-28T23:05:00");
+            const timerElement = document.getElementById("timer");
+
+            function update() {
+                const now = new Date();
+                const diff = now - startDate;
+
+                // Математика переведення мілісекунд
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diff / (1000 * 60)) % 60);
+                const seconds = Math.floor((diff / 1000) % 60);
+
+                // Форматування з додаванням нулів (наприклад, 05 секунд)
+                const hStr = hours.toString().padStart(2, '0');
+                const mStr = minutes.toString().padStart(2, '0');
+                const sStr = seconds.toString().padStart(2, '0');
+
+                timerElement.innerText = `${days} днів, ${hStr} годин, ${mStr} хвилин, ${sStr} секунд`;
+            }
+
+            setInterval(update, 1000);
+            update(); // Перший запуск одразу
+        }
+
+        startTimer();
+
+        // --- 2. НАВІГАЦІЯ ---
+        function goToQuestion() {
+            // Перемикання класів для анімації переходу
+            document.getElementById("slide-1").classList.remove("active");
+            document.getElementById("slide-2").classList.add("active");
+        }
+
+        // --- 3. КНОПКА-ВТІКАЧ ---
+        const noBtn = document.getElementById("no-btn");
+
+        // Використовуємо mouseover (наведення курсора) для десктопу
+        noBtn.addEventListener("mouseover", moveButton);
+        noBtn.addEventListener("click", moveButton); // На випадок дуже швидкого кліку
+
+        function moveButton() {
+            // Отримуємо розміри вікна
+            const winWidth = window.innerWidth;
+            const winHeight = window.innerHeight;
+            
+            // Отримуємо розміри кнопки
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Генеруємо випадкові координати в межах вікна
+            // Віднімаємо розмір кнопки, щоб вона не вилізла за межі
+            const newX = Math.random() * (winWidth - btnWidth - 50);
+            const newY = Math.random() * (winHeight - btnHeight - 50);
+
+            // Застосовуємо нові координати
+            noBtn.style.position = "fixed"; // Фіксуємо відносно вікна
+            noBtn.style.left = newX + "px";
+            noBtn.style.top = newY + "px";
+        }
+
+        // --- 4. УСПІХ ТА АНІМАЦІЯ ---
+        function showSuccess() {
+            document.getElementById("modal-overlay").style.display = "flex";
+            createHeartRain();
+        }
+
+        function createHeartRain() {
+            const heartEmojis = ['❤️', '💖', '💕', '💗', '💓'];
+            const container = document.body;
+
+            for (let i = 0; i < 50; i++) {
+                const heart = document.createElement("div");
+                heart.className = "confetti-heart";
+                heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                
+                // Випадкова позиція по горизонталі
+                heart.style.left = Math.random() * 100 + "vw";
+                
+                // Випадкова швидкість падіння (від 2 до 5 секунд)
+                const duration = Math.random() * 3 + 2;
+                heart.style.transition = `top ${duration}s linear, opacity ${duration}s ease-in`;
+                
+                container.appendChild(heart);
+
+                // Запуск анімації через невелику затримку
+                setTimeout(() => {
+                    heart.style.top = "110vh"; // Падає за межі екрану
+                    heart.style.opacity = "0";
+                }, 100);
+
+                // Видалення елементу після завершення анімації
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }
+        }
+    </script>
+</body>
+</html>
